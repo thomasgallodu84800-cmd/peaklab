@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08101d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peaklab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PEAKLAB — Performance</title>
+<style>
+:root{
+ --bg:#080f1c;--panel:#111d2e;--line:#243349;
+ --mint:#66e8cf;--text:#f1f6ff;--muted:#99abc3;
+ --blue:#72aaff;--orange:#ff9c67;--purple:#ba9bff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;transition:.18s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{
+ outline:2px solid var(--mint);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.3px}
+h2{font-size:21px;letter-spacing:-.5px}
+h3{font-size:17px}
+p{line-height:1.65;color:var(--muted)}
+small,.muted{color:var(--muted);font-size:13px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;
+ color:var(--mint);text-transform:uppercase}
+.logo{display:flex;gap:10px;align-items:center;font-size:21px;
+ font-weight:900;letter-spacing:1.5px}
+.logo svg{width:35px;height:35px}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);
+ min-height:100dvh}
+aside{background:#0c1625;border-right:1px solid var(--line);
+ padding:30px 16px;position:sticky;top:0;height:100dvh;
+ overflow:auto;display:flex;flex-direction:column;gap:28px}
+nav{display:flex;flex-direction:column;gap:7px}
+nav button{background:transparent;border:0;text-align:left;
+ color:var(--muted);padding:14px 12px;border-radius:13px;
+ display:flex;align-items:center;gap:12px;font-weight:550}
+nav button.active{background:#153933;color:var(--mint)}
+nav button:hover{background:#1a2b40}
+nav span{font-size:19px;width:24px;text-align:center}
+main{padding:32px;max-width:1370px;margin:auto;width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;
+ gap:14px;flex-wrap:wrap}
+.stack{display:grid;gap:20px}
+.card{padding:22px;background:var(--panel);
+ border:1px solid var(--line);border-radius:22px;min-width:0}
+.hero{position:relative;overflow:hidden;background:
+ radial-gradient(ellipse at 95% 15%,#19564f66,transparent 65%),
+ linear-gradient(120deg,#13263a,#101e30);
+ padding:30px;border-radius:25px;border:1px solid #284653}
+.hero>*{position:relative;z-index:1}
+.hero .mountain{position:absolute;right:-20px;bottom:-10px;
+ width:55%;opacity:.32;z-index:0}
+.hero h1{margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:13px}
+.metric{background:var(--panel);border:1px solid var(--line);
+ padding:18px;border-radius:19px}
+.metric b{display:block;font-size:clamp(21px,3vw,31px);
+ letter-spacing:-1px;margin:12px 0 5px;font-variant-numeric:tabular-nums}
+.metric .unit{font-size:13px;color:var(--muted);letter-spacing:0}
+.primary,.secondary,.danger{
+ border:0;border-radius:13px;padding:14px 19px;font-weight:700;
+ min-height:46px}
+.primary{background:var(--mint);color:#09251f}
+.secondary{background:#1c2c42;color:var(--text);
+ border:1px solid #30425b}
+.danger{background:#40232d;color:#ffacbc}
+.full{width:100%}
+input,select,textarea{
+ width:100%;padding:14px;border:1px solid #30445f;
+ background:#0a1424;color:var(--text);border-radius:12px;
+ min-height:48px;min-width:0;color-scheme:dark;font-size:16px}
+textarea{min-height:100px;resize:vertical}
+label{font-size:14px;font-weight:550;display:grid;
+ gap:9px;min-width:0;color:#cad6e7}
+select.compact{width:auto;max-width:100%}
+.tag{display:inline-flex;align-items:center;
+ font-size:12px;font-weight:650;border-radius:9px;padding:7px 10px}
+.session{border-top:1px solid var(--line);
+ padding:17px 0;display:flex;align-items:center;
+ gap:12px;justify-content:space-between;flex-wrap:wrap}
+.session:last-child{padding-bottom:0}
+.session strong{font-size:16px}
+.session p{font-size:13px;margin-top:5px}
+.empty{text-align:center;padding:35px 16px}
+.empty .symbol{font-size:44px;color:var(--mint);margin-bottom:15px}
+.chart{height:210px;display:flex;align-items:stretch;
+ gap:10px;padding-top:18px;margin-top:15px;
+ background:repeating-linear-gradient(to bottom,
+ transparent 0,transparent 44px,#26364b 45px)}
+.column{flex:1;min-width:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-end;gap:8px;
+ color:var(--muted);font-size:11px}
+.bar{width:80%;max-width:52px;border:0;min-height:3px;
+ background:linear-gradient(#71f4da,#238d83);
+ border-radius:8px 8px 3px 3px;padding:0}
+.bar:focus,.bar:hover{background:var(--blue)}
+.track{height:8px;border-radius:10px;
+ background:#23344c;overflow:hidden;margin-top:9px}
+.track i{display:block;height:100%;border-radius:10px}
+details{padding:16px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;color:var(--mint)}
+details p{margin-top:12px}
+.formula{font-size:17px;font-weight:700;color:var(--mint);
+ padding:16px;background:#0b282b;border-radius:13px;
+ margin:12px 0;line-height:1.6}
+.welcome{min-height:100dvh;display:grid;place-items:center;
+ padding:30px 18px;background:
+ radial-gradient(ellipse at 80% 10%,#154f5255,transparent 60%),
+ var(--bg)}
+.welcomeBox{width:100%;max-width:660px;padding:32px}
+.welcome h1{font-size:clamp(32px,6vw,49px);line-height:1.1}
+.choice{padding:22px 14px;min-height:88px;display:flex;
+ align-items:center;justify-content:center;gap:10px;
+ background:#142339;border:1px solid var(--line);
+ border-radius:16px;color:white;font-weight:650}
+.choice.selected{border-color:var(--mint);
+ background:#123934;color:var(--mint)}
+.progress{height:5px;background:#24344b;border-radius:8px}
+.progress div{height:100%;background:var(--mint);
+ border-radius:8px;transition:width .3s}
+dialog{background:var(--panel);border:1px solid var(--line);
+ border-radius:24px;color:var(--text);width:min(640px,94vw);
+ max-height:90dvh;padding:24px;overflow:auto}
+dialog::backdrop{background:#020713bb;backdrop-filter:blur(5px)}
+.notice{background:#183139;border:1px solid #27514e;
+ padding:16px;border-radius:14px;color:#acf1df;line-height:1.6}
+#toast{position:fixed;bottom:30px;left:50%;
+ transform:translateX(-50%);background:var(--mint);
+ color:#08271f;padding:15px 22px;border-radius:15px;
+ font-weight:700;z-index:1000;max-width:90vw}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main{padding:22px}
+}
+@media(max-width:800px){
+ .layout{display:block}
+ aside{position:sticky;height:auto;padding:14px;
+ flex-direction:column;gap:13px;z-index:5;
+ border-bottom:1px solid var(--line)}
+ nav{flex-direction:row;overflow:auto}
+ nav button{white-space:nowrap;padding:11px}
+ aside small{display:none}
+ .grid{grid-template-columns:1fr}
+ .hero{padding:23px}
+ main{padding:15px}
+ .welcomeBox{padding:18px}
+ .card{padding:17px}
+ .metric{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal"></dialog>
+<div id="toast" hidden role="status"></div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const KEY="peaklab-personal-v1";
+
+const sports={
+ Trail:{color:"#58e6aa",icon:"△"},
+ Course:{color:"#72aaff",icon:"↗"},
+ WOD:{color:"#ff9c67",icon:"ϟ"},
+ Renforcement:{color:"#ba9bff",icon:"◆"}
+};
+
+const sportNames=Object.keys(sports);
+const emptyData=()=>({version:1,profile:null,sessions:[],wellness:[]});
+
+let db=emptyData();
+let page="Accueil";
+let step=0;
+let period=7;
+let filter="Tous";
+let timer;
+let draft={
+ name:"",age:16,sports:[],experience:"À déterminer",
+ goal:"Devenir polyvalent",frequency:"",
+ equipment:"",sleep:""
+};
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function today(d=new Date()){
+ return d.getFullYear()+"-"+
+ String(d.getMonth()+1).padStart(2,"0")+"-"+
+ String(d.getDate()).padStart(2,"0");
+}
+
+function before(n){
+ const d=new Date();
+ d.setDate(d.getDate()-n);
+ return today(d);
+}
+
+function niceDate(d){
+ return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{
+ day:"numeric",month:"short",year:"numeric"
+ });
+}
+
+function num(n,d=1){
+ return Number(n).toLocaleString("fr-FR",{
+ maximumFractionDigits:d
+ });
+}
+
+function sum(list,fn){
+ return list.reduce((a,x)=>a+fn(x),0);
+}
+
+function duration(seconds){
+ const s=Math.round(seconds);
+ const h=Math.floor(s/3600);
+ const m=Math.floor(s%3600/60);
+ const r=s%60;
+ return (h?h+" h ":"")+m+" min"+(r?" "+r+" s":"");
+}
+
+function pace(s){
+ if(!s.km)return "—";
+ const t=Math.round(s.seconds/s.km);
+ return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+" /km";
+}
+
+function load(s){return s.seconds/60*s.rpe}
+
+function notify(text){
+ $("toast").textContent=text;
+ $("toast").hidden=false;
+ clearTimeout(timer);
+ timer=setTimeout(()=>$("toast").hidden=true,3200);
+}
+
+function commit(next){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(next));
+  db=next;
+  return true;
+ }catch(e){
+  alert("Impossible de sauvegarder. Vérifie le stockage de Safari et exporte tes données.");
+  return false;
+ }
+}
+
+function validate(data){
+ const validDate=d=>typeof d==="string"&&
+ /^\d{4}-\d{2}-\d{2}$/.test(d)&&
+ Number.isFinite(Date.parse(d))&&d<=today();
+
+ const validNumber=(v,a,b)=>
+ typeof v==="number"&&Number.isFinite(v)&&v>=a&&v<=b;
+
+ return data&&data.version===1&&data.profile&&
+ typeof data.profile.name==="string"&&
+ validNumber(data.profile.age,1,110)&&
+ Array.isArray(data.profile.sports)&&
+ data.profile.sports.every(s=>sportNames.includes(s))&&
+ Array.isArray(data.sessions)&&Array.isArray(data.wellness)&&
+ data.sessions.every(s=>
+ typeof s.id==="string"&&/^[a-zA-Z0-9-]+$/.test(s.id)&&
+ validDate(s.date)&&sportNames.includes(s.sport)&&
+ validNumber(s.seconds,1,86400)&&
+ validNumber(s.km,0,2000)&&
+ validNumber(s.up,0,100000)&&
+ validNumber(s.rpe,0,10)
+ )&&data.wellness.every(w=>
+ validDate(w.date)&&validNumber(w.sleep,0,24)&&
+ validNumber(w.fatigue,0,10)&&validNumber(w.quality,0,10));
+}
+
+function logo(){
+ return `<div class="logo">
+ <svg viewBox="0 0 44 40" fill="none" aria-hidden="true">
+ <path d="M3 33L15 12L20 21L29 5L42 33H31L29 29H35L29 17L20 33L15 24L10 33Z"
+ fill="#66e8cf"/></svg>
+ PEAKLAB<span style="color:var(--mint);margin-left:-9px">.</span>
+ </div>`;
+}
+
+function options(list,selected){
+ return list.map(v=>`<option ${v===selected?"selected":""}>${esc(v)}</option>`).join("");
+}
+
+function mountain(){
+ return `<svg class="mountain" viewBox="0 0 370 200" fill="none">
+ ${Array.from({length:15},(_,i)=>
+ `<path d="M-20 ${185+i*5} Q70 ${155+i*5} 100 ${100+i*6}
+ T195 ${90+i*6} Q270 ${-30+i*7} 390 ${65+i*5}"
+ stroke="#63efd5" stroke-width="1.2"/>`).join("")}
+ </svg>`;
+}
+
+function onboarding(){
+ let body="";
+ if(step===0){
+ body=`<div class="eyebrow">Bienvenue dans ton laboratoire</div>
+ <h1>La science de<br><span style="color:var(--mint)">ta progression.</span></h1>
+ <p>Un seul espace pour comprendre tes entraînements,
+ suivre tes progrès et construire ton profil sportif.</p>
+ <div class="grid">${sportNames.map(s=>`
+ <div class="choice" style="color:${sports[s].color}">
+ ${sports[s].icon} ${s}</div>`).join("")}</div>
+ <p>Ton profil et tes séances resteront sur cet appareil.
+ Pense à exporter régulièrement tes sauvegardes.</p>`;
+ }
+
+ if(step===1){
+ body=`<h1>Faisons connaissance.</h1>
+ <label>Prénom ou pseudonyme
+ <input id="name" maxlength="40" placeholder="Ton prénom"
+ value="${esc(draft.name)}"></label>
+ <label>Âge
+ <input id="age" type="number" min="1" max="110"
+ value="${draft.age}"></label>`;
+ }
+
+ if(step===2){
+ body=`<h1>Ton univers sportif.</h1>
+ <p>Choisis toutes tes disciplines.</p>
+ <div class="grid">${sportNames.map(s=>`
+ <button class="choice ${draft.sports.includes(s)?"selected":""}"
+ onclick="toggleSport('${s}')">
+ <span style="color:${sports[s].color}">${sports[s].icon}</span>
+ ${s} ${draft.sports.includes(s)?"✓":""}</button>`).join("")}</div>`;
+ }
+
+ if(step===3){
+ body=`<h1>Ton expérience.</h1>
+ <label>Depuis combien de temps pratiques-tu régulièrement ?
+ <select id="experience">${options([
+ "À déterminer","Je débute","Moins de 6 mois",
+ "6 à 12 mois","1 à 2 ans","2 à 4 ans","Plus de 4 ans"
+ ],draft.experience)}</select></label>
+ <label>Séances habituelles par semaine
+ <input id="frequency" type="number" min="0" max="30"
+ placeholder="Je ne sais pas" value="${esc(draft.frequency)}"></label>
+ <p>Pas besoin de connaître tes performances.
+ Ton niveau sera évalué à partir de tes séances.</p>`;
+ }
+
+ if(step===4){
+ body=`<h1>Ton objectif.</h1>
+ <label>Priorité actuelle
+ <select id="goal">${options([
+ "Devenir polyvalent","Améliorer mon endurance",
+ "Courir plus vite","Progresser en trail",
+ "Développer ma force","Améliorer mes WOD",
+ "Préparer une compétition","Comprendre mes performances"
+ ],draft.goal)}</select></label>
+ <label>Matériel et environnement disponibles
+ <textarea id="equipment" placeholder="Piste, sentiers, haltères, salle…">${esc(draft.equipment)}</textarea></label>`;
+ }
+
+ if(step===5){
+ body=`<h1>Ta récupération.</h1>
+ <label>Durée habituelle de sommeil (heures)
+ <input id="sleep" type="number" min="0" max="24" step=".5"
+ placeholder="Facultatif" value="${esc(draft.sleep)}"></label>
+ <p>Le sommeil et les sensations permettent de mieux
+ contextualiser tes résultats, sans établir de diagnostic.</p>`;
+ }
+
+ if(step===6){
+ body=`<h1>Ton profil est prêt.</h1>
+ <div class="card stack">
+ <h2>${esc(draft.name)}</h2>
+ <p>${esc(draft.age)} ans · ${esc(draft.experience)}</p>
+ <div class="row">${draft.sports.map(tag).join("")}</div>
+ <p>${esc(draft.goal)}</p>
+ <div class="notice">Niveau de performance : à évaluer.
+ Aucune performance fictive ne sera ajoutée.</div>
+ </div>`;
+ }
+
+ $("app").innerHTML=`<div class="welcome"><div class="welcomeBox stack">
+ ${logo()}
+ ${step?`<div class="progress"><div style="width:${step/6*100}%"></div></div>
+ <div class="eyebrow">Étape ${step} sur 6</div>`:""}
+ ${body}
+ <button class="primary full" onclick="nextStep()">
+ ${step===0?"Créer mon profil":step===6?"Découvrir PEAKLAB":"Continuer"} →</button>
+ ${step?`<button class="secondary" onclick="step--;onboarding()">← Retour</button>`:
+ `<button class="secondary" onclick="restore()">Restaurer une sauvegarde</button>`}
+ </div></div>`;
+}
+
+function toggleSport(s){
+ draft.sports=draft.sports.includes(s)?
+ draft.sports.filter(x=>x!==s):[...draft.sports,s];
+ onboarding();
+}
+
+function nextStep(){
+ if(step===1){
+  const age=Number($("age").value);
+  if(!$("name").value.trim()||!Number.isInteger(age)||age<1||age>110){
+   alert("Vérifie ton prénom et ton âge.");return;
+  }
+  draft.name=$("name").value.trim();draft.age=age;
+ }
+ if(step===2&&!draft.sports.length){
+  alert("Choisis au moins une discipline.");return;
+ }
+ if(step===3){
+  if(!$("frequency").reportValidity())return;
+  draft.experience=$("experience").value;
+  draft.frequency=$("frequency").value;
+ }
+ if(step===4){
+  draft.goal=$("goal").value;
+  draft.equipment=$("equipment").value;
+ }
+ if(step===5){
+  if(!$("sleep").reportValidity())return;
+  draft.sleep=$("sleep").value;
+ }
+ if(step===6){
+  if(commit({...db,profile:{...draft}})){
+   page="Accueil";render();
+  }
+  return;
+ }
+ step++;onboarding();
+ window.scrollTo(0,0);
+}
+
+function tag(s){
+ return `<span class="tag" style="color:${sports[s].color};
+ background:${sports[s].color}18">${sports[s].icon} ${s}</span>`;
+}
+
+const navItems=[
+ ["Accueil","⌂"],["Séances","▤"],["Progression","↗"],
+ ["Laboratoire","⌬"],["Récupération","♡"],
+ ["Insights","✦"],["Profil","◉"]
+];
+
+function go(p){
+ page=p;render();window.scrollTo(0,0);
+}
+
+function render(){
+ if(!db.profile){onboarding();return;}
+ $("app").innerHTML=`<div class="layout">
+ <aside>${logo()}
+ <nav>${navItems.map(([p,i])=>`
+ <button class="${page===p?"active":""}" onclick="go('${p}')">
+ <span>${i}</span>${p}</button>`).join("")}</nav>
+ <small style="margin-top:auto">ÉDITION PERSONNELLE<br>
+ Données locales · v0.1</small>
+ </aside>
+ <main><div id="content" class="stack"></div></main></div>`;
+ const views={
+ Accueil:dashboard,Séances:historyView,
+ Progression:progressView,Laboratoire:lab,
+ Récupération:recovery,Insights:insights,Profil:profile
+ };
+ $("content").innerHTML=views[page]();
+}
+
+function selected(days=7,offset=0){
+ return db.sessions.filter(s=>
+ s.date>=before(days+offset-1)&&s.date<=before(offset));
+}
+
+function metric(title,value,unit="",color="var(--mint)"){
+ return `<div class="metric">
+ <small>${title}</small>
+ <b style="color:${color}">${value}
+ <span class="unit">${unit}</span></b></div>`;
+}
+
+function metrics(list){
+ return `<div class="metrics">
+ ${metric("Distance",num(sum(list,s=>s.km),2),"km")}
+ ${metric("Durée",num(sum(list,s=>s.seconds)/60),"min","var(--blue)")}
+ ${metric("Dénivelé +",num(sum(list,s=>s.up)),"m","var(--orange)")}
+ ${metric("Séances",list.length,"","var(--purple)")}
+ </div>`;
+}
+
+function graph(list,days=7){
+ const bucket=days===7?1:days===28?7:30;
+ const count=Math.ceil(days/bucket);
+ const values=[];
+ const labels=[];
+ for(let index=0;index<count;index++){
+  const a=before(days-1-index*bucket);
+  const b=before(Math.max(0,days-(index+1)*bucket));
+  const part=list.filter(s=>s.date>=a&&s.date<=b);
+  values.push(sum(part,s=>s.seconds)/60);
+  labels.push(new Date(a+"T12:00:00").toLocaleDateString(
+   "fr-FR",days===7?{weekday:"short"}:{day:"numeric",month:"short"}
+  ));
+ }
+ const max=Math.max(...values,1);
+ return `<div class="card">
+ <div class="row"><h2>Volume d'entraînement</h2>
+ <small>${bucket===1?"Par jour":"Par tranche de "+bucket+" jours"}</small></div>
+ ${list.length?`<div class="chart">
+ ${values.map((v,i)=>`<div class="column">
+ <strong>${num(v)}</strong>
+ <button class="bar" aria-label="${esc(labels[i])}, ${num(v)} minutes"
+ style="height:${Math.max(2,v/max*145)}px;opacity:${v?1:.15}"
+ onclick="notify('${num(v)} minutes')"></button>
+ <span>${esc(labels[i])}</span></div>`).join("")}
+ </div><p style="margin-top:15px">Durée en minutes · touche une barre pour le détail.</p>`:
+ `<div class="empty"><div class="symbol">⌁</div>
+ <h3>Ton graphique commence ici.</h3>
+ <p>Enregistre une séance pour découvrir ton évolution.</p></div>`}
+ </div>`;
+}
+
+function distribution(list){
+ const total=sum(list,s=>s.seconds);
+ return `<div class="card stack"><h2>Répartition du temps</h2>
+ ${sportNames.map(s=>{
+ const t=sum(list.filter(x=>x.sport===s),x=>x.seconds);
+ const pct=total?t/total*100:0;
+ return `<div><div class="row">${tag(s)}
+ <small>${total?num(pct)+" %":"—"}</small></div>
+ <div class="track"><i style="width:${pct}%;background:${sports[s].color}"></i></div>
+ </div>`;
+ }).join("")}</div>`;
+}
+
+function sessionRow(s){
+ return `<div class="session">
+ <div>${tag(s.sport)}
+ <p>${niceDate(s.date)} · ${duration(s.seconds)}</p>
+ <strong>${s.km?num(s.km,2)+" km · "+pace(s):esc(s.type||s.sport)}</strong>
+ <p>RPE ${s.rpe}/10 · ${num(load(s))} UA${s.up?" · "+s.up+" m D+":""}</p>
+ </div>
+ <button class="secondary" onclick="workout('${s.id}')">Détails →</button>
+ </div>`;
+}
+
+function sorted(list){
+ return [...list].sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+function dashboard(){
+ const list=selected();
+ return `<div class="hero">
+ ${mountain()}
+ <div class="eyebrow">Espace personnel</div>
+ <h1>Bonjour, ${esc(db.profile.name)}.</h1>
+ <p>${esc(db.profile.goal)}</p>
+ <div style="height:22px"></div>
+ <button class="primary" onclick="workout()">＋ Ajouter une séance</button>
+ </div>
+ <div class="row"><h2>Les 7 derniers jours</h2>
+ <small>${niceDate(before(6))} — ${niceDate(today())}</small></div>
+ ${metrics(list)}
+ ${graph(list)}
+ <div class="grid">
+ ${distribution(list)}
+ <div class="card stack">
+ <div class="eyebrow">Charge interne</div>
+ <h1>${list.length?num(sum(list,load))+" UA":"—"}</h1>
+ <p>Durée de chaque séance multipliée par sa difficulté ressentie.</p>
+ <button class="secondary" onclick="go('Laboratoire')">Comprendre le calcul →</button>
+ </div></div>
+ <div class="card">
+ <div class="row"><h2>Dernières séances</h2>
+ <button class="secondary" onclick="go('Séances')">Tout voir</button></div>
+ ${sorted(db.sessions).slice(0,4).map(sessionRow).join("")||
+ `<div class="empty"><p>Aucune séance enregistrée pour le moment.</p></div>`}
+ </div>`;
+}
+
+function historyView(){
+ const list=filter==="Tous"?db.sessions:db.sessions.filter(s=>s.sport===filter);
+ return `<div class="row"><h1>Mes séances</h1>
+ <button class="primary" onclick="workout()">＋ Ajouter</button></div>
+ <select class="compact" onchange="filter=this.value;render()">
+ ${options(["Tous",...sportNames],filter)}</select>
+ <div class="card">
+ ${sorted(list).map(sessionRow).join("")||
+ `<div class="empty"><p>Aucune séance dans cette sélection.</p></div>`}
+ </div>`;
+}
+
+function openDialog(html){
+ const d=$("modal");
+ d.innerHTML=html;
+ if(!d.open)d.showModal();
+ d.scrollTop=0;
+}
+
+function workout(id){
+ const s=db.sessions.find(x=>x.id===id);
+ const mins=s?Math.floor(s.seconds/60):"";
+ openDialog(`<form id="workoutForm" class="stack">
+ <div class="row"><h2>${s?"Modifier la séance":"Nouvelle séance"}</h2>
+ <button type="button" class="secondary"
+ onclick="$('modal').close()">Fermer</button></div>
+ <label>Discipline<select id="sport" onchange="sportFields()">
+ ${options(sportNames,s?.sport||db.profile.sports[0])}</select></label>
+ <label>Date<input type="date" required id="date"
+ max="${today()}" value="${esc(s?.date||today())}"></label>
+ <div class="grid">
+ <label>Minutes<input id="minutes" type="number" min="0"
+ max="1440" required value="${mins}" placeholder="45"></label>
+ <label>Secondes<input id="seconds" type="number" min="0"
+ max="59" required value="${s?s.seconds%60:0}"></label>
+ </div>
+ <div id="specific" class="stack"></div>
+ <label>Difficulté ressentie (RPE)
+ <select required id="rpe">
+ <option value="">Choisir une difficulté</option>
+ ${Array.from({length:11},(_,i)=>`
+ <option value="${i}" ${s&&s.rpe===i?"selected":""}>
+ ${i}/10 ${["Repos","Très facile","Facile","Modéré",
+ "Assez soutenu","Difficile","Difficile +","Très difficile",
+ "Très intense","Presque maximal","Maximal"][i]}</option>`).join("")}
+ </select></label>
+ <label>Notes et sensations
+ <textarea id="notes" placeholder="Déroulement, sensations, conditions…">${esc(s?.notes)}</textarea></label>
+ <button class="primary" type="submit">Enregistrer la séance</button>
+ ${s?`<button type="button" class="danger"
+ onclick="deleteSession('${s.id}')">Supprimer cette séance</button>`:""}
+ </form>`);
+ sportFields(s);
+ $("workoutForm").onsubmit=e=>{
+ e.preventDefault();
+ const seconds=Number($("minutes").value)*60+Number($("seconds").value);
+ if(seconds<1||seconds>86400){alert("Vérifie la durée.");return;}
+ const item={
+ id:s?.id||crypto.randomUUID(),
+ sport:$("sport").value,date:$("date").value,
+ seconds,km:Number($("km")?.value||0),
+ up:Number($("up")?.value||0),
+ rpe:Number($("rpe").value),type:$("type").value,
+ detail:$("detail")?.value||"",
+ notes:$("notes").value
+ };
+ const list=s?db.sessions.map(x=>x.id===s.id?item:x):[item,...db.sessions];
+ if(commit({...db,sessions:list})){
+ $("modal").close();render();notify("Séance enregistrée ✓");
+ }
+ };
+}
+
+function sportFields(s={}){
+ const sport=$("sport").value;
+ const running=sport==="Trail"||sport==="Course";
+ const types={
+ Trail:["Sortie facile","Sortie longue","Côtes","Technique","Compétition","Autre"],
+ Course:["Footing","Fractionné","Tempo","Sortie longue","Compétition","Autre"],
+ WOD:["AMRAP","EMOM","For Time","Tabata","Chipper","Circuit","Autre"],
+ Renforcement:["Corps entier","Haut du corps","Bas du corps","Gainage","Autre"]
+ };
+ $("specific").innerHTML=`
+ <label>Format de la séance<select id="type">
+ ${options(types[sport],s.type)}</select></label>
+ ${running?`<div class="grid">
+ <label>Distance (km)<input id="km" type="number"
+ inputmode="decimal" min=".001" max="2000" step="any"
+ required value="${s.km||""}"></label>
+ <label>Dénivelé positif (m)<input id="up" type="number"
+ min="0" max="100000" value="${s.up||""}"></label>
+ </div>`:""}
+ <label>${running?"Intervalles, parcours et terrain":
+ sport==="WOD"?"Mouvements, tours, répétitions, temps et score":
+ "Exercices, séries, répétitions, charges, RIR"}
+ <textarea id="detail" placeholder="${running?
+ "Ex. : 6 × 400 m, récupération 1 min…":
+ sport==="WOD"?"Ex. : 5 tours, 10 pompes, 15 squats…":
+ "Ex. : Squat — 3 × 10 — 30 kg — RIR 3"}">${esc(s.detail)}</textarea></label>`;
+}
+
+function deleteSession(id){
+ if(confirm("Supprimer définitivement cette séance ?")){
+ if(commit({...db,sessions:db.sessions.filter(x=>x.id!==id)})){
+ $("modal").close();render();notify("Séance supprimée");
+ }
+ }
+}
+
+function progressView(){
+ const list=selected(period);
+ const previous=selected(period,period);
+ const a=sum(list,s=>s.seconds);
+ const b=sum(previous,s=>s.seconds);
+ return `<div class="row"><h1>Progression</h1>
+ <select class="compact" onchange="period=Number(this.value);render()">
+ ${[7,28,90,180].map(n=>`<option value="${n}"
+ ${period===n?"selected":""}>${n} jours</option>`).join("")}
+ </select></div>
+ ${metrics(list)}
+ ${graph(list,period)}
+ ${distribution(list)}
+ <div class="card stack">
+ <h2>Comparaison temporelle</h2>
+ <p>Période actuelle : ${duration(a)}</p>
+ <p>Période précédente de même durée : ${duration(b)}</p>
+ <div class="formula">${b?
+ ((a-b)>=0?"+":"")+num((a-b)/b*100)+" %":
+ "Pas de référence disponible"}</div>
+ <p>Il s'agit d'une variation du temps enregistré,
+ pas nécessairement d'une progression sportive.
+ Une période incomplètement renseignée peut fausser la comparaison.</p>
+ </div>`;
+}
+
+function lab(){
+ const list=selected();
+ const runs=list.filter(s=>s.km>0);
+ const km=sum(runs,s=>s.km);
+ const sec=sum(runs,s=>s.seconds);
+ return `<div class="hero">${mountain()}
+ <div class="eyebrow">Science de l'entraînement</div>
+ <h1>Laboratoire</h1>
+ <p>Des mesures expliquées, sans estimation arbitraire.</p></div>
+ <div class="card stack">
+ <h2>Charge interne · 7 jours</h2>
+ <h1 style="color:var(--mint)">${list.length?num(sum(list,load))+" UA":"—"}</h1>
+ <p>Cette méthode associe la durée de ton entraînement
+ à la difficulté globale que tu as ressentie.</p>
+ <details><summary>Comprendre simplement</summary>
+ <p>Deux séances de même durée peuvent être très différentes.
+ Une séance difficile produit une charge session-RPE
+ plus élevée qu'une séance facile de même durée.</p></details>
+ <details><summary>Formule scientifique</summary>
+ <div class="formula">Charge = durée (min) × RPE</div>
+ <p>Exemple : 45 minutes à 6/10 = 270 unités arbitraires.
+ Pour la semaine, on additionne les charges des séances.</p></details>
+ <details><summary>Limites d'interprétation</summary>
+ <p>Cette mesure subjective ne quantifie pas directement les contraintes
+ mécaniques, la fatigue biologique ou le risque de blessure.</p></details>
+ <details><summary>Référence</summary>
+ <p>Foster et al. (2001). A New Approach to Monitoring
+ Exercise Training. Journal of Strength and Conditioning Research,
+ 15(1), 109–115.</p></details>
+ </div>
+ <div class="card stack">
+ <h2>Allure moyenne · 7 jours</h2>
+ <h1 style="color:var(--blue)">${km?pace({seconds:sec,km}):"—"}</h1>
+ <p>Ensemble des séances de course et de trail renseignées.</p>
+ <details><summary>Formule et précautions</summary>
+ <div class="formula">Allure = temps total ÷ distance totale</div>
+ <p>Ce calcul pondère les séances par leur distance.
+ La pente, les arrêts et les conditions du terrain rendent
+ certaines comparaisons peu pertinentes.</p></details>
+ </div>
+ <div class="card stack">
+ <h2>Comparaisons par âge</h2>
+ <p>Références masculines et féminines : non disponibles
+ dans cette version. Une population documentée et un protocole
+ comparable sont nécessaires pour calculer un percentile fiable.</p>
+ </div>`;
+}
+
+function recovery(){
+ const list=sorted(db.wellness);
+ return `<div class="row"><h1>Récupération</h1>
+ <button class="primary" onclick="checkin()">＋ Bilan du jour</button></div>
+ <div class="notice">Note tes sensations pour observer leur
+ évolution. Ce journal n'établit aucun diagnostic médical.</div>
+ <div class="card">
+ ${list.map(w=>`<div class="session"><div>
+ <strong>${niceDate(w.date)}</strong>
+ <p>Sommeil : ${num(w.sleep)} h · Qualité : ${w.quality}/10</p>
+ <p>Fatigue : ${w.fatigue}/10</p></div>
+ <button class="secondary" onclick="checkin('${w.date}')">Modifier</button></div>`).join("")||
+ `<div class="empty"><h3>Ton journal est prêt.</h3>
+ <p>Ajoute ton premier bilan de récupération.</p></div>`}
+ </div>`;
+}
+
+function checkin(date=today()){
+ const w=db.wellness.find(x=>x.date===date);
+ openDialog(`<form id="checkForm" class="stack">
+ <div class="row"><h2>Bilan de récupération</h2>
+ <button type="button" class="secondary" onclick="$('modal').close()">Fermer</button></div>
+ <p>${niceDate(date)}</p>
+ <label>Sommeil en heures<input type="number" min="0"
+ max="24" step="any" required id="sleeph" value="${w?.sleep??""}"></label>
+ <label>Qualité du sommeil sur 10<input type="number" min="0"
+ max="10" required id="quality" value="${w?.quality??""}"></label>
+ <label>Fatigue sur 10 (0 = aucune)<input type="number" min="0"
+ max="10" required id="fatigue" value="${w?.fatigue??""}"></label>
+ <button class="primary">Enregistrer</button></form>`);
+ $("checkForm").onsubmit=e=>{
+ e.preventDefault();
+ const newW={date,sleep:Number($("sleeph").value),
+ quality:Number($("quality").value),fatigue:Number($("fatigue").value)};
+ if(commit({...db,wellness:[
+ ...db.wellness.filter(x=>x.date!==date),newW]})){
+ $("modal").close();render();notify("Bilan enregistré ✓");
+ }
+ };
+}
+
+function insights(){
+ const a=selected(),b=selected(7,7);
+ const t=sum(a,s=>s.seconds);
+ const prev=sum(b,s=>s.seconds);
+ const rest=db.wellness.filter(w=>w.date>=before(6));
+ const parts=sportNames.map(s=>({
+ name:s,t:sum(a.filter(x=>x.sport===s),x=>x.seconds)
+ })).sort((x,y)=>y.t-x.t);
+ return `<div class="hero">${mountain()}
+ <div class="eyebrow">Peak Insights</div>
+ <h1>Ton bilan automatique.</h1>
+ <p>Analyse locale de tes données · 7 derniers jours</p></div>
+ <div class="card stack">
+ ${a.length?`
+ <h2>Ton activité</h2>
+ <p>Tu as enregistré ${a.length} séance(s), pour un total
+ de ${duration(t)}. La discipline occupant le plus de temps est :
+ ${esc(parts[0].name)} (${num(parts[0].t/t*100)} %).</p>
+ <h2>Évolution du volume</h2>
+ <p>${prev?`Le temps enregistré a varié de ${num((t-prev)/prev*100)} %
+ par rapport aux sept jours précédents. Cette variation ne permet
+ pas à elle seule de conclure à une progression.`:
+ "Il manque une période précédente renseignée pour établir une comparaison."}</p>
+ <h2>Ressenti</h2>
+ <p>La difficulté moyenne déclarée par séance est de
+ ${num(sum(a,s=>s.rpe)/a.length)}/10.</p>`:
+ `<h2>En attente de données</h2>
+ <p>Tes analyses apparaîtront après tes premières séances.</p>`}
+ <h2>Récupération</h2>
+ <p>${rest.length?`Sur ${rest.length} bilan(s), la durée moyenne
+ de sommeil déclarée est de ${num(sum(rest,w=>w.sleep)/rest.length)} heures.`:
+ "Aucun bilan de récupération cette semaine."}</p>
+ </div>
+ <div class="notice">Ces textes sont produits par des calculs
+ automatiques, sans IA générative et sans envoi à un serveur.
+ Ils décrivent les données saisies, pas ton état de santé.</div>`;
+}
+
+function profile(){
+ const p=db.profile;
+ return `<h1>Mon profil</h1>
+ <div class="hero">${mountain()}
+ <div class="eyebrow">Athlète</div>
+ <h1>${esc(p.name)}</h1>
+ <p>${esc(p.age)} ans · ${esc(p.goal)}</p></div>
+ <div class="card stack">
+ <h2>Mes disciplines</h2>
+ <div class="row">${p.sports.map(tag).join("")}</div>
+ <p>Expérience : ${esc(p.experience)}</p>
+ <p>${db.sessions.length} séance(s) enregistrée(s)</p>
+ <button class="secondary" onclick="editProfile()">Modifier mon profil</button>
+ </div>
+ <div class="card stack">
+ <h2>Mes données</h2>
+ <p>Les séances sont stockées localement dans le navigateur.
+ Elles ne sont pas envoyées dans le dossier public GitHub.
+ Effacer les données du site peut les supprimer.</p>
+ <button class="primary" onclick="backup()">↓ Exporter ma sauvegarde</button>
+ <button class="secondary" onclick="restore()">↑ Restaurer une sauvegarde</button>
+ <p>Conserve le fichier de sauvegarde dans un dossier privé.
+ Il contient tes informations en clair.</p>
+ </div>
+ <div class="card stack">
+ <h2>PEAKLAB.</h2>
+ <p>Édition personnelle · Version 0.1</p>
+ <p>Stockage local · Aucun abonnement</p>
+ </div>`;
+}
+
+function editProfile(){
+ draft=JSON.parse(JSON.stringify(db.profile));
+ step=1;onboarding();window.scrollTo(0,0);
+}
+
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],
+ {type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="peaklab-"+today()+".json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+function restore(){
+ const input=document.createElement("input");
+ input.type="file";input.accept=".json,application/json";
+ input.onchange=async()=>{
+ const file=input.files[0];
+ if(!file)return;
+ try{
+ if(file.size>10000000)throw new Error();
+ const data=JSON.parse(await file.text());
+ if(!validate(data))throw new Error();
+ if(confirm("Restaurer cette sauvegarde ? Elle remplacera toutes les données actuelles.")){
+ if(commit(data)){page="Accueil";render();notify("Sauvegarde restaurée ✓");}
+ }
+ }catch(e){alert("Ce fichier n'est pas une sauvegarde PEAKLAB valide.");}
+ };
+ input.click();
+}
+
+try{
+ const saved=localStorage.getItem(KEY);
+ if(saved){
+ const parsed=JSON.parse(saved);
+ if(!validate(parsed))throw new Error();
+ db=parsed;
+ }
+ render();
+}catch(e){
+ $("app").innerHTML=`<div class="welcome"><div class="card stack">
+ ${logo()}<h2>Lecture des données impossible</h2>
+ <p>La sauvegarde locale n'a pas été écrasée.
+ Vérifie que Safari autorise le stockage ou restaure une copie.</p>
+ <button class="primary" onclick="restore()">Restaurer une copie</button>
+ </div></div>`;
+}
+</script>
+</body>
+</html>
