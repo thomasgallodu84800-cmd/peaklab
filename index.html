@@ -458,7 +458,7 @@ function tag(s){
 
 const navItems=[
  ["Accueil","⌂"],["Séances","▤"],["Progression","↗"],
- ["Laboratoire","⌬"],["Récupération","♡"],
+ ["Laboratoire","⌬"],["Exercises","⚡"],["Récupération","♡"],
  ["Insights","✦"],["Profil","◉"]
 ];
 
@@ -480,6 +480,7 @@ function render(){
  const views={
  Accueil:dashboard,Séances:historyView,
  Progression:progressView,Laboratoire:lab,
+ Exercises:window.exercisesListView||(()=>'<div class="card"><p>Chargement…</p></div>'),
  Récupération:recovery,Insights:insights,Profil:profile
  };
  $("content").innerHTML=views[page]();
@@ -942,5 +943,6 @@ try{
 <script src="./signature.js?v=0.2"></script>
  <script src="./athlete.js?v=0.3.1"></script>
  <script src="./abilities.js?v=0.3.2"></script>
+ <script src="./exercises.js?v=2.0"></script>
 </body>
 </html>
