@@ -1054,7 +1054,10 @@ const paths = {
     `<path d="M2 12H7L10 4L14 20L17 12H22"/>`,
 
   arrow:
-    `<path d="M5 12H19M13 6L19 12L13 18"/>`
+    `<path d="M5 12H19M13 6L19 12L13 18"/>`,
+
+  zap:
+    `<path d="M13 2L3 14H11L10 22L21 10H13L14 2Z"/>`
 
 };
 
@@ -1135,6 +1138,7 @@ const groups = [
     title:"Exploration",
     links:[
       ["Laboratoire","Laboratoire","lab"],
+      ["Exercises","Exercises","zap"],
       ["Insights","Peak Insights","insights"]
     ]
   }
@@ -2228,6 +2232,8 @@ render = function(){
     "Progression":progressView,
 
     "Laboratoire":lab,
+
+    "Exercises":window.exercisesListView||dashboard,
 
     "Récupération":recovery,
 
